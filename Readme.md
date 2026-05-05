@@ -1,46 +1,109 @@
 # Contacts API (FastAPI + PostgreSQL)
 
-## 1. Configure environment
+REST API for contact management with authentication, authorization, and email verification.
 
-Create a local `.env` file (you can copy from `.env.example`) and set the database URL:
+## Features
 
-```env
+- Registration and login with JWT tokens
+- Email verification via Mailtrap
+- Each user has access only to their own contacts
+- Avatar upload via Cloudinary
+- Rate limiting on /api/users/me route
+- CORS enabled
+- Docker Compose for PostgreSQL and Redis
+
+## 1. Environment Setup
+
+Copy .env.example to .env and fill in the variables:
+
+# Database
+
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=12345
+POSTGRES_DB=contacts_app
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
 DB_URL=postgresql+asyncpg://postgres:12345@localhost:5432/contacts_app
-```
 
-## 2. Start PostgreSQL in Docker
+# JWT
 
-Run PostgreSQL with automatic creation of the `contacts_app` database:
+JWT_SECRET_KEY=your-secret-key
+JWT_ALGORITHM=HS256
+JWT_EXPIRATION_SECONDS=3600
 
-```bash
-docker run --name contacts-postgres -p 5432:5432 -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=12345 -e POSTGRES_DB=contacts_app -d postgres
-```
+# Email (Mailtrap Sandbox)
 
-`POSTGRES_DB=contacts_app` ensures the expected database exists at container startup.
+MAIL_USERNAME=mail-name
+MAIL_PASSWORD=mail-password
+MAIL_FROM=test@example.com
+MAIL_SERVER=smtp.meta.ua
+MAIL_PORT=465
 
-## 3. Run migrations
+# Cloudinary
 
-```bash
+CLOUDINARY_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+
+# Redis
+
+REDIS_URL=redis://localhost:6379
+
+## 2. Start Services (Docker Compose)
+
+docker-compose up -d db redis
+
+Make sure the database is ready:
+
+docker-compose logs db
+
+# Should show: "database system is ready to accept connections"
+
+## 3. Run Migrations
+
 alembic upgrade head
-```
 
-## 4. Seed demo data
+## 4. Start the Application
 
-Run the seed script to populate the database with a small demo dataset:
+poetry run python main.py
 
-```powershell
-.\seed_db.ps1
-```
+Or:
 
-The seed script is idempotent: if contacts already exist, it skips inserting demo rows.
+poetry run uvicorn main:app --reload
 
-## 5. Start application
+API is available at: http://127.0.0.1:8000/docs
 
-```bash
-uvicorn main:app --reload
-```
+## API Endpoints
 
-## API notes
+### Auth
 
-- `GET /api/contacts/` supports filtering with query parameters `first_name`, `last_name`, and `email`.
-- `GET /api/contacts/birthdays` returns contacts with birthdays in the next 7 days.
+POST /api/auth/register - Register a new user
+POST /api/auth/login - Login (get JWT token)
+GET /api/auth/verify-email/{token} - Verify email
+POST /api/auth/request-verify-email - Resend verification email
+
+### Users
+
+GET /api/users/me - Current user profile (rate limit: 5/min)
+PATCH /api/users/avatar - Update avatar (Cloudinary)
+
+### Contacts (authorization required)
+
+GET /api/contacts/ - List contacts (filters: first_name, last_name, email)
+POST /api/contacts/ - Create a contact
+GET /api/contacts/{id} - Get contact by ID
+PUT /api/contacts/{id} - Full contact replacement
+PATCH /api/contacts/{id} - Partial contact update
+DELETE /api/contacts/{id} - Delete a contact
+GET /api/contacts/birthdays - Birthdays in the next 7 days
+
+## Technologies
+
+- FastAPI - web framework
+- SQLAlchemy 2.0 - ORM (async)
+- PostgreSQL - database
+- Alembic - migrations
+- JWT (python-jose) - authorization
+- Cloudinary - avatar storage
+- Slowapi - rate limiting
+- Docker Compose - service orchestration
