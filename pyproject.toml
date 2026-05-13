@@ -1,5 +1,5 @@
 [project]
-name = "goit-pythonweb-hw-10"
+name = "goit-pythonweb-hw-12"
 version = "0.1.0"
 description = ""
 authors = [
@@ -22,4 +22,18 @@ dependencies = [
     "redis (>=7.4.0,<8.0.0)",
     "fastapi-limiter (>=0.1.6,<1.0.0)",
     "slowapi (>=0.1.9,<0.2.0)",
+    "aiosqlite (>=0.21.0,<0.22.0)",
+    "httpx (>=0.28.1,<0.29.0)",
+    "pytest (>=8.4.0,<9.0.0)",
+    "pytest-asyncio (>=0.26.0,<0.27.0)",
+    "pytest-cov (>=6.1.1,<7.0.0)",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+addopts = "-ra --cov=src --cov-report=term-missing --cov-fail-under=75"
+[dependency-groups]
+dev = [
+    "sphinx (>=9.1.0,<10.0.0)",
+    "sphinx-rtd-theme (>=3.1.0,<4.0.0)"
 ]

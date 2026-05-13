@@ -9,6 +9,8 @@ router = APIRouter(tags=["utils"])
 
 @router.get("/healthchecker")
 async def healthchecker(db: AsyncSession = Depends(get_db)):
+    """Return a simple health response after a lightweight DB check."""
+
     try:
         # Виконуємо асинхронний запит
         result = await db.execute(text("SELECT 1"))

@@ -23,6 +23,8 @@ async def read_contacts(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),  # ✨
 ):
+    """List contacts for the authenticated user."""
+
     contact_service = ContactService(db)
     contacts = await contact_service.get_contacts(
         skip=skip,
@@ -41,6 +43,8 @@ async def read_upcoming_birthdays(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),  # ✨
 ):
+    """List upcoming birthdays for the authenticated user."""
+
     contact_service = ContactService(db)
     return await contact_service.get_upcoming_birthdays(current_user.id, days)
 
@@ -51,6 +55,8 @@ async def read_contact(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),  # ✨
 ):
+    """Return one contact owned by the authenticated user."""
+
     contact_service = ContactService(db)
     contact = await contact_service.get_contact(contact_id, current_user.id)
     if contact is None:
@@ -60,12 +66,18 @@ async def read_contact(
     return contact
 
 
-@router.post("/", response_model=ContactResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=ContactResponse,
+    status_code=status.HTTP_201_CREATED,
+)
 async def create_contact(
     body: ContactModel,
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),  # ✨
 ):
+    """Create a contact for the authenticated user."""
+
     contact_service = ContactService(db)
     return await contact_service.create_contact(body, current_user.id)
 
@@ -77,6 +89,8 @@ async def update_contact(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),  # ✨
 ):
+    """Replace a contact owned by the authenticated user."""
+
     contact_service = ContactService(db)
     contact = await contact_service.replace_contact(contact_id, body, current_user.id)
     if contact is None:
@@ -93,6 +107,8 @@ async def patch_contact(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),  # ✨
 ):
+    """Partially update a contact owned by the authenticated user."""
+
     contact_service = ContactService(db)
     contact = await contact_service.patch_contact(contact_id, body, current_user.id)
     if contact is None:
@@ -108,6 +124,8 @@ async def remove_contact(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),  # ✨
 ):
+    """Delete a contact owned by the authenticated user."""
+
     contact_service = ContactService(db)
     contact = await contact_service.remove_contact(contact_id, current_user.id)
     if contact is None:

@@ -30,10 +30,12 @@ class Config(BaseSettings):
 
     @property
     def DB_URL(self) -> str:
-        return (
-            f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
-            f"@{self.POSTGRES_HOST}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
-        )
+        user = self.POSTGRES_USER
+        password = self.POSTGRES_PASSWORD
+        host = self.POSTGRES_HOST
+        port = self.POSTGRES_PORT
+        database = self.POSTGRES_DB
+        return f"postgresql+asyncpg://{user}:{password}" f"@{host}:{port}/{database}"
 
     model_config = SettingsConfigDict(
         env_file=".env",

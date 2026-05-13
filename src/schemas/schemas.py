@@ -17,11 +17,14 @@ class UserLogin(BaseModel):
 
 
 class UserResponse(BaseModel):
+    """Public user profile returned by authenticated endpoints."""
+
     id: int
     username: str
     email: str
     avatar: str | None
     is_verified: bool
+    role: str
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -32,7 +35,15 @@ class TokenResponse(BaseModel):
 
 
 class RequestEmail(BaseModel):
+    """Email payload used for verification and reset requests."""
+
     email: EmailStr
+
+
+class PasswordReset(BaseModel):
+    """Password payload used when completing a reset flow."""
+
+    password: str = Field(min_length=6, max_length=100)
 
 
 # ===== Contact Schemas =====

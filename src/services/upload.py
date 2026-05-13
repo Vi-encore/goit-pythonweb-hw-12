@@ -12,6 +12,8 @@ cloudinary.config(
 
 
 def upload_avatar(file, public_id: str) -> str:
+    """Upload an avatar to Cloudinary and return a transformed URL."""
+
     result = cloudinary.uploader.upload(
         file,
         public_id=public_id,

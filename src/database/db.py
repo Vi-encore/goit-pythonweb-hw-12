@@ -11,6 +11,8 @@ from src.config.config import config
 
 
 class DatabaseSessionManager:
+    """Manage the application's async SQLAlchemy engine and sessions."""
+
     def __init__(self, url: str):
         self._engine: AsyncEngine | None = create_async_engine(url)
         self._session_maker: async_sessionmaker = async_sessionmaker(
@@ -19,12 +21,14 @@ class DatabaseSessionManager:
 
     @contextlib.asynccontextmanager
     async def session(self):
+        """Yield a managed database session."""
+
         if self._session_maker is None:
             raise Exception("Database session is not initialized")
         session = self._session_maker()
         try:
             yield session
-        except SQLAlchemyError as e:
+        except SQLAlchemyError:
             await session.rollback()
             raise  # Re-raise the original error
         finally:
@@ -35,5 +39,7 @@ sessionmanager = DatabaseSessionManager(config.DB_URL)
 
 
 async def get_db():
+    """FastAPI dependency that yields a database session."""
+
     async with sessionmanager.session() as session:
         yield session

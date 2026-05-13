@@ -7,6 +7,10 @@ REST API for contact management with authentication, authorization, and email ve
 - Registration and login with JWT tokens
 - Email verification via Mailtrap
 - Each user has access only to their own contacts
+- Redis cache for the authenticated user lookup
+- Password reset flow via email token
+- Role-based access for `user` and `admin`
+- Admin-only avatar updates
 - Avatar upload via Cloudinary
 - Rate limiting on /api/users/me route
 - CORS enabled
@@ -81,11 +85,13 @@ POST /api/auth/register - Register a new user
 POST /api/auth/login - Login (get JWT token)
 GET /api/auth/verify-email/{token} - Verify email
 POST /api/auth/request-verify-email - Resend verification email
+POST /api/auth/request-password-reset - Send password reset email
+POST /api/auth/reset-password/{token} - Complete password reset
 
 ### Users
 
 GET /api/users/me - Current user profile (rate limit: 5/min)
-PATCH /api/users/avatar - Update avatar (Cloudinary)
+PATCH /api/users/avatar - Update avatar (admin only, Cloudinary)
 
 ### Contacts (authorization required)
 
@@ -107,3 +113,19 @@ GET /api/contacts/birthdays - Birthdays in the next 7 days
 - Cloudinary - avatar storage
 - Slowapi - rate limiting
 - Docker Compose - service orchestration
+
+## Documentation
+
+Sphinx docs are available under `docs/source`.
+
+Build them with:
+
+`sphinx-build -b html docs/source docs/_build/html`
+
+## Testing
+
+Run the test suite with coverage:
+
+`pytest`
+
+The project is configured to enforce at least 75% coverage through `pytest-cov`.

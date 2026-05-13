@@ -1,7 +1,6 @@
-from pathlib import Path
+"""Email delivery helpers for verification and password reset flows."""
 
 from fastapi_mail import FastMail, MessageSchema, ConnectionConfig, MessageType
-from jose import jwt
 
 from src.config.config import config
 from src.services.auth import create_email_token
@@ -24,6 +23,8 @@ email_config = ConnectionConfig(
 
 
 async def send_verification_email(email: str, host: str):
+    """Send an email verification link to a newly registered user."""
+
     token = create_email_token({"sub": email})
     verification_link = f"{host}/api/auth/verify-email/{token}"
 
@@ -37,6 +38,32 @@ async def send_verification_email(email: str, host: str):
                 <p>Click the link below to verify your email:</p>
                 <a href="{verification_link}">Verify Email</a>
                 <p>If you did not register, please ignore this email.</p>
+            </body>
+        </html>
+        """,
+        subtype=MessageType.html,
+    )
+
+    fm = FastMail(email_config)
+    await fm.send_message(message)
+
+
+async def send_password_reset_email(email: str, host: str):
+    """Send a password reset link to an existing user."""
+
+    token = create_email_token({"sub": email})
+    reset_link = f"{host}/api/auth/reset-password/{token}"
+
+    message = MessageSchema(
+        subject="Reset your password",
+        recipients=[email],
+        body=f"""
+        <html>
+            <body>
+                <h2>Password Reset</h2>
+                <p>Click the link below to reset your password:</p>
+                <a href="{reset_link}">Reset Password</a>
+                <p>If you did not request this, you can ignore this email.</p>
             </body>
         </html>
         """,

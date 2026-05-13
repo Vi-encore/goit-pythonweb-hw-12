@@ -9,6 +9,8 @@ from src.schemas.schemas import ContactModel, ContactUpdate
 
 
 class ContactRepository:
+    """Persistence operations for contacts."""
+
     def __init__(self, session: AsyncSession):
         self.db = session
 
@@ -21,6 +23,8 @@ class ContactRepository:
         last_name: str | None = None,
         email: str | None = None,
     ) -> List[Contact]:
+        """Return paginated contacts filtered by owner and optional fields."""
+
         stmt = select(Contact).filter_by(user_id=user_id)  # ✨
 
         if first_name:
@@ -37,6 +41,8 @@ class ContactRepository:
     async def get_upcoming_birthdays(
         self, user_id: int, days: int = 7
     ) -> List[Contact]:
+        """Return contacts whose birthdays fall within the requested window."""
+
         stmt = select(Contact).filter_by(user_id=user_id)  # ✨
         contacts = await self.db.execute(stmt)
         today = date.today()
@@ -53,6 +59,8 @@ class ContactRepository:
 
     @staticmethod
     def _get_next_birthday(birthday: date, today: date) -> date:
+        """Calculate the next birthday date for a contact."""
+
         year = today.year
         try:
             next_birthday = birthday.replace(year=year)
@@ -66,18 +74,35 @@ class ContactRepository:
         return next_birthday
 
     async def get_contact_by_id(self, contact_id: int, user_id: int) -> Contact | None:
+        """Return a single contact that belongs to the owner."""
+
         stmt = select(Contact).filter_by(id=contact_id, user_id=user_id)  # ✨
         contact = await self.db.execute(stmt)
         return contact.scalar_one_or_none()
 
-    async def create_contact(self, body: ContactModel, user_id: int) -> Contact:
-        contact = Contact(**body.model_dump(exclude_unset=True), user_id=user_id)  # ✨
+    async def create_contact(
+        self,
+        body: ContactModel,
+        user_id: int,
+    ) -> Contact:
+        """Persist a new contact for the owner."""
+
+        contact = Contact(
+            **body.model_dump(exclude_unset=True),
+            user_id=user_id,
+        )  # ✨
         self.db.add(contact)
         await self.db.commit()
         await self.db.refresh(contact)
         return contact
 
-    async def remove_contact(self, contact_id: int, user_id: int) -> Contact | None:
+    async def remove_contact(
+        self,
+        contact_id: int,
+        user_id: int,
+    ) -> Contact | None:
+        """Delete a contact if it belongs to the owner."""
+
         contact = await self.get_contact_by_id(contact_id, user_id)
         if contact:
             await self.db.delete(contact)
@@ -87,6 +112,8 @@ class ContactRepository:
     async def replace_contact(
         self, contact_id: int, body: ContactModel, user_id: int
     ) -> Contact | None:
+        """Fully replace a contact if it belongs to the owner."""
+
         contact = await self.get_contact_by_id(contact_id, user_id)
         if contact:
             for key, value in body.model_dump().items():
@@ -98,6 +125,8 @@ class ContactRepository:
     async def patch_contact(
         self, contact_id: int, body: ContactUpdate, user_id: int
     ) -> Contact | None:
+        """Partially update a contact if it belongs to the owner."""
+
         contact = await self.get_contact_by_id(contact_id, user_id)
         if contact:
             for key, value in body.model_dump(
