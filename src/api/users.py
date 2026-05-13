@@ -18,7 +18,16 @@ async def get_me(
     request: Request,
     current_user: User = Depends(get_current_user),
 ):
-    """Return the authenticated user's profile."""
+    """
+    Return the authenticated user's profile.
+
+    Args:
+        request (Request): The incoming request object.
+        current_user (User): The authenticated user (injected by dependency).
+
+    Returns:
+        User: The authenticated user profile.
+    """
 
     return current_user
 
@@ -29,7 +38,17 @@ async def update_avatar(
     current_user: User = Depends(require_roles("admin")),
     db: AsyncSession = Depends(get_db),
 ):
-    """Allow admins to update their own avatar URL."""
+    """
+    Allow admins to update their own avatar URL.
+
+    Args:
+        file (UploadFile): The uploaded avatar image file.
+        current_user (User): The authenticated admin user.
+        db (AsyncSession): The database session.
+
+    Returns:
+        User: The updated user object with the new avatar.
+    """
 
     public_id = f"user_{current_user.id}"
     avatar_url = upload_avatar(file.file, public_id)

@@ -23,7 +23,20 @@ class ContactRepository:
         last_name: str | None = None,
         email: str | None = None,
     ) -> List[Contact]:
-        """Return paginated contacts filtered by owner and optional fields."""
+        """
+        Return paginated contacts filtered by owner and optional fields.
+
+        Args:
+            skip (int): The number of contacts to skip.
+            limit (int): The maximum number of contacts to return.
+            user_id (int): The ID of the owner.
+            first_name (str | None, optional): Filter by first name. Defaults to None.
+            last_name (str | None, optional): Filter by last name. Defaults to None.
+            email (str | None, optional): Filter by email. Defaults to None.
+
+        Returns:
+            List[Contact]: A list of contacts matching the criteria.
+        """
 
         stmt = select(Contact).filter_by(user_id=user_id)  # ✨
 
@@ -41,7 +54,16 @@ class ContactRepository:
     async def get_upcoming_birthdays(
         self, user_id: int, days: int = 7
     ) -> List[Contact]:
-        """Return contacts whose birthdays fall within the requested window."""
+        """
+        Return contacts whose birthdays fall within the requested window.
+
+        Args:
+            user_id (int): The ID of the owner.
+            days (int, optional): The number of days to check ahead. Defaults to 7.
+
+        Returns:
+            List[Contact]: A list of contacts with upcoming birthdays.
+        """
 
         stmt = select(Contact).filter_by(user_id=user_id)  # ✨
         contacts = await self.db.execute(stmt)
@@ -59,7 +81,16 @@ class ContactRepository:
 
     @staticmethod
     def _get_next_birthday(birthday: date, today: date) -> date:
-        """Calculate the next birthday date for a contact."""
+        """
+        Calculate the next birthday date for a contact.
+
+        Args:
+            birthday (date): The contact's date of birth.
+            today (date): The current date.
+
+        Returns:
+            date: The next occurrence of the contact's birthday.
+        """
 
         year = today.year
         try:
@@ -74,7 +105,16 @@ class ContactRepository:
         return next_birthday
 
     async def get_contact_by_id(self, contact_id: int, user_id: int) -> Contact | None:
-        """Return a single contact that belongs to the owner."""
+        """
+        Return a single contact that belongs to the owner.
+
+        Args:
+            contact_id (int): The ID of the contact to retrieve.
+            user_id (int): The ID of the owner.
+
+        Returns:
+            Contact | None: The contact object if found, otherwise None.
+        """
 
         stmt = select(Contact).filter_by(id=contact_id, user_id=user_id)  # ✨
         contact = await self.db.execute(stmt)
@@ -85,7 +125,16 @@ class ContactRepository:
         body: ContactModel,
         user_id: int,
     ) -> Contact:
-        """Persist a new contact for the owner."""
+        """
+        Persist a new contact for the owner.
+
+        Args:
+            body (ContactModel): The contact details to create.
+            user_id (int): The ID of the owner.
+
+        Returns:
+            Contact: The newly created contact object.
+        """
 
         contact = Contact(
             **body.model_dump(exclude_unset=True),
@@ -101,7 +150,16 @@ class ContactRepository:
         contact_id: int,
         user_id: int,
     ) -> Contact | None:
-        """Delete a contact if it belongs to the owner."""
+        """
+        Delete a contact if it belongs to the owner.
+
+        Args:
+            contact_id (int): The ID of the contact to delete.
+            user_id (int): The ID of the owner.
+
+        Returns:
+            Contact | None: The deleted contact object if successful, otherwise None.
+        """
 
         contact = await self.get_contact_by_id(contact_id, user_id)
         if contact:
@@ -112,7 +170,17 @@ class ContactRepository:
     async def replace_contact(
         self, contact_id: int, body: ContactModel, user_id: int
     ) -> Contact | None:
-        """Fully replace a contact if it belongs to the owner."""
+        """
+        Fully replace a contact if it belongs to the owner.
+
+        Args:
+            contact_id (int): The ID of the contact to replace.
+            body (ContactModel): The new contact details.
+            user_id (int): The ID of the owner.
+
+        Returns:
+            Contact | None: The updated contact object if successful, otherwise None.
+        """
 
         contact = await self.get_contact_by_id(contact_id, user_id)
         if contact:
@@ -125,7 +193,17 @@ class ContactRepository:
     async def patch_contact(
         self, contact_id: int, body: ContactUpdate, user_id: int
     ) -> Contact | None:
-        """Partially update a contact if it belongs to the owner."""
+        """
+        Partially update a contact if it belongs to the owner.
+
+        Args:
+            contact_id (int): The ID of the contact to update.
+            body (ContactUpdate): The fields to update.
+            user_id (int): The ID of the owner.
+
+        Returns:
+            Contact | None: The updated contact object if successful, otherwise None.
+        """
 
         contact = await self.get_contact_by_id(contact_id, user_id)
         if contact:
